@@ -54,16 +54,16 @@ spec:
         tag: latest
     statistics-service:
       image:
-        tag: v3
+        tag: latest
       # --- Canary: start = enabled true + tag; promote = image.tag <- canary.tag, enabled false;
       # abort = enabled false (or revert the PR). Traffic share ~ canary.replicas : replicaCount.
       # The same block works for every service chart.
       canary:
         enabled: true
-        tag: v2
+        tag: v3
         replicas: 1
         env:
-          BEER_TRACKING_INTERNAL_URL: "http://beer-tracker-beer-tracking-service:9999"
+          FEATURE_LIVE_TREND: "true"
     frontend:
       image:
         tag: latest

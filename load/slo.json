@@ -3,7 +3,7 @@
   "errorRate": 0.01,
   "steps": {
     "statistics_me": { "p95": 100, "p99": 2000 },
-    "statistics_trend": { "p95": 100, "p99": 2000 },
+    "statistics_trend": { "p95": 75, "p99": 2000 },
     "statistics_global": { "p95": 100, "p99": 2000 },
     "tracking_list": { "p95": 1000 },
     "tracking_create": { "p95": 1000 },
