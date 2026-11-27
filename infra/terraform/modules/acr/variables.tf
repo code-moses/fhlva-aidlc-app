@@ -22,3 +22,9 @@ variable "tags" {
   type        = map(string)
   description = "Tags to apply to all resources."
 }
+
+variable "name_suffix" {
+  type        = string
+  description = "Optional suffix appended to the registry name. ACR names are globally unique, so each deployer needs their own (lowercase alphanumeric)."
+  default     = ""
+}

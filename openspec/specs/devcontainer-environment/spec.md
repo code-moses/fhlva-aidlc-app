@@ -71,7 +71,7 @@ The devcontainer SHALL run the existing `docker-compose.yml` stack through one p
 - **THEN** it works without first starting any helper process (for example an API socket service or a health-check runner) by hand
 
 ### Requirement: minikube runs inside the container with the Podman driver
-The devcontainer SHALL support running minikube with the Podman driver and the existing `scripts/deploy-minikube.sh` flow without changes to the script, charts or values files. Because minikube runs as root inside the container and the README's plain `minikube start` is not sufficient there, the devcontainer SHALL provide and document one start command that works without extra feature gates on a rootful host engine.
+The devcontainer SHALL use Podman's VFS storage driver in a persistent graphroot so nested containers can execute on hosts where FUSE-overlayfs mounts are not executable. It SHALL support running minikube with the Podman driver and the existing `scripts/deploy-minikube.sh` flow without changes to the script, charts or values files. Because minikube runs as root inside the container and the README's plain `minikube start` is not sufficient there, the devcontainer SHALL provide and document one start command that works without extra feature gates on a rootful host engine.
 
 #### Scenario: Minikube starts with the documented command
 - **WHEN** a developer runs the documented minikube start command in the devcontainer

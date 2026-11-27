@@ -32,6 +32,7 @@ newer, while the main README says Podman 4 or newer; only 6.0.2 was tried with V
 | kubectl / Helm / minikube | v1.34.1 / v4.3.0 / v1.38.1 |
 | kubelogin | v0.2.20, installed with `az aks install-cli` (no checksum check, unlike the other tools) |
 | Podman (inside the container) | 5.8.7, with `podman-docker` so `docker` runs Podman |
+| Podman storage | VFS at `/var/lib/containers/storage-vfs` (separate persistent store; does not reuse an earlier overlay cache) |
 | Compose provider | `podman-compose` 1.6.0 (the only one installed) |
 | PostgreSQL client, git, openssl | distro versions of the Fedora base image |
 
@@ -193,14 +194,17 @@ not run.
 > `az aks get-credentials` followed by `kubectl` against the AKS cluster through kubelogin has not been run from the
 > container. The kubelogin login mode (device code or the Azure CLI token via `kubelogin convert-kubeconfig`) is undecided.
 
-**Named volumes** keep these across rebuilds: nested Podman storage, the Maven cache, Azure CLI and kubeconfig
-state, minikube data, and `node_modules` for `frontend/` and `e2e/`. They are named after the devcontainer id;
-remove them with `podman volume rm` when you no longer need them.
+**Named volumes** keep these across rebuilds: nested Podman storage (including the VFS store), the Maven cache,
+Azure CLI and kubeconfig state, minikube data, and `node_modules` for `frontend/` and `e2e/`. The VFS store
+does not reuse images from the previous overlay store and uses more disk because it does not share image layers.
+Volumes are named after the devcontainer id; remove them with `podman volume rm` when you no longer need them.
 
 ## Where this differs from the main README
 
 - Start minikube with `devcontainer-minikube-start`, not plain `minikube start`: inside the container it needs
   `--driver=podman`, `--container-runtime=containerd` and `--force`.
+- Podman uses VFS storage in this devcontainer because FUSE-overlayfs-backed containers could not execute
+  processes on the current nested host. VFS is more disk-intensive and does not share layers.
 - The README's troubleshooting row for `ImagePullBackOff` suggests `eval $(minikube docker-env)`. That does not
   apply: `scripts/deploy-minikube.sh` builds with `minikube image build`.
 - Do not install `docker-compose`. On Fedora it also installs a shim that calls `docker compose`, which calls

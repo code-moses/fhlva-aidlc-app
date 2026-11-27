@@ -10,6 +10,7 @@ This guide sets up the delivery path for Lab 4 on your laptop and walks you thro
 - **[Container]**: in a VS Code terminal *inside the devcontainer* (Terminal → New Terminal once the window says "Dev Container" bottom left).
 
 Apart from opening the container and the browser, **everything runs in the container**. There is no script to run on Windows itself.
+This guide's devcontainer is Podman-based: `devcontainer-minikube-start` selects the Podman driver. The `docker` command inside it is a Podman compatibility wrapper, not a Docker Engine; changing Minikube to `--driver=docker` does not switch engines.
 
 ## Time
 
@@ -52,6 +53,14 @@ Why not both stages on 4 GiB: it runs, but under load the cluster runs short of 
 ## 3. A fresh minikube [Container]
 
 The cluster from Lab 3 is replaced. Its memory size cannot be changed in place: `minikube start --memory=…` on an existing cluster silently keeps the old size.
+
+Before deleting an existing cluster, check that nested Podman can start a container:
+
+```bash
+podman run --rm docker.io/library/alpine:3.20 echo nested-ok
+```
+
+Continue only if it prints `nested-ok`. If it fails, see the troubleshooting table below; deleting Minikube will not fix a container-engine failure.
 
 ```bash
 minikube delete
@@ -249,6 +258,7 @@ To change profile or rate, edit `load/k8s/run.env`, commit and push, as for any 
 
 | Symptom | Cause and fix |
 |---|---|
+| Minikube ends with `no container with name or ID "minikube" found` | First run `podman run --rm docker.io/library/alpine:3.20 echo nested-ok`. If that fails with `exec container process … Invalid argument`, nested Podman cannot start containers; stop here and fix the devcontainer's Podman/runtime setup. Repeating Minikube or adding `--driver=docker` will not help: `docker` here is only Podman's compatibility wrapper, not a Docker Engine. If the Podman check succeeds, the Minikube profile may be incomplete after an interrupted start: `minikube delete`, then repeat step 3 and step 4 (this deletes the cluster and its workloads). |
 | Nothing happens after a push | Flux polls once a minute. Check `kubectl get gitrepository -n flux-system`: does it show your latest commit? Did the push go to the branch Flux follows? |
 | Pods in `ErrImageNeverPull` | The tag in `helmrelease.yaml` does not exist in minikube (for example after `minikube delete`). Build it again with `./scripts/build-images.sh <tag> <service>`. |
 | HelmRelease `Stalled` | Expected after a failed gate. Push a fix or `git revert` the bad commit. |

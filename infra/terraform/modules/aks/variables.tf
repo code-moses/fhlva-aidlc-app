@@ -37,3 +37,21 @@ variable "api_server_authorized_ips" {
   type        = list(string)
   description = "CIDRs allowed to reach the AKS API server."
 }
+
+variable "node_vm_size" {
+  type        = string
+  description = "VM size for the system node pool. Must be offered to the subscription in var.location."
+  default     = "Standard_D4s_v3"
+}
+
+variable "node_min_count" {
+  type        = number
+  description = "Minimum node count for the system pool autoscaler."
+  default     = 2
+}
+
+variable "node_max_count" {
+  type        = number
+  description = "Maximum node count for the system pool autoscaler. Keep (max + surge) * vCPUs within the regional core quota."
+  default     = 5
+}

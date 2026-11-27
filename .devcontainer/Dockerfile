@@ -100,6 +100,7 @@ RUN az aks install-cli \
  && kubelogin --version
 
 COPY containers.conf /etc/containers/containers.conf
+COPY storage.conf /etc/containers/storage.conf.d/99-vfs.conf
 COPY registries-unqualified.conf /etc/containers/registries.conf.d/00-unqualified.conf
 RUN touch /etc/containers/nodocker
 

@@ -1,9 +1,19 @@
 locals {
-  subscription_id = "FILL_IN_STAGING_SUBSCRIPTION_ID"
+  subscription_id = "bcb9708b-4fca-458e-a365-3980d836f66f"
 
   project_name = "fhooe-aidlc"
   environment  = "dev"
-  location     = "germanywestcentral"
+  location     = "italynorth"
+
+  # ACR names are globally unique across Azure; set a personal suffix
+  # (lowercase alphanumeric) if fhooe-aidlc-dev-acr is already taken.
+  acr_name_suffix = "mdf"
+
+  # Must be offered to the subscription in `location` (az vm list-skus) and fit the
+  # regional vCPU quota (az vm list-usage): (max_count + 1 surge node) * vCPUs.
+  aks_node_vm_size   = "Standard_D2s_v6"
+  aks_node_min_count = 2
+  aks_node_max_count = 3
 
   # initially defined to ACONET network ranges
   ingress_allowed_ips = [
@@ -26,7 +36,7 @@ locals {
   # Entra ID object IDs of the users who may administer the AKS cluster with kubectl
   # (role: Azure Kubernetes Service RBAC Cluster Admin). Find yours with:
   #   az ad signed-in-user show --query id -o tsv
-  aks_cluster_admin_object_ids = []
+  aks_cluster_admin_object_ids = ["f84d025f-51ae-4184-85d2-8c9acda4d1fc"]
 
   tags = {
     project     = local.project_name
@@ -67,6 +77,9 @@ module "aks" {
   app_gw_id                  = module.network.app_gw_id
   log_analytics_workspace_id = data.azurerm_log_analytics_workspace.main.id
   api_server_authorized_ips  = local.api_server_authorized_ips
+  node_vm_size               = local.aks_node_vm_size
+  node_min_count             = local.aks_node_min_count
+  node_max_count             = local.aks_node_max_count
 }
 
 module "acr" {
@@ -76,6 +89,7 @@ module "acr" {
   environment         = local.environment
   location            = local.location
   resource_group_name = data.azurerm_resource_group.main.name
+  name_suffix         = local.acr_name_suffix
   tags                = local.tags
 }
 
